@@ -1,0 +1,6 @@
+config/database.php
+uploads/products/*
+!uploads/products/.gitkeep
+.DS_Store
+Thumbs.db
+dr_yilma_agro_farm_project_roadmap.md
