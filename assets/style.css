@@ -1,5 +1,69 @@
-:root {
+/* :root {
     --brand-primary: #1B4332;
     --brand-secondary: #D4A373;
     
+} */
+:root {
+    --agro-primary: #1B4332;      /* Deep Forest Green (Headers, Primary Buttons) */
+    --agro-primary-hover: #122E22;
+    --agro-secondary: #2D6A4F;    /* Leaf Green (Subheaders, Active Badges) */
+    --agro-accent: #D4A373;       /* Warm Harvest Gold (Highlights, Accents) */
+    --agro-bg: #F8F9F5;           /* Soft Off-White / Parchment Background */
+    --agro-surface: #FFFFFF;      /* Card Surface */
+    --agro-text: #1F2933;         /* Charcoal Body Text */
+    --agro-muted: #616E7C;        /* Secondary Labels */
+    --agro-border: #D9E2EC;
+}
+
+body {
+    background-color: var(--agro-bg);
+    color: var(--agro-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.bg-agro-primary {
+    background-color: var(--agro-primary) !important;
+}
+
+.text-agro-primary {
+    color: var(--agro-primary) !important;
+}
+
+.btn-agro {
+    background-color: var(--agro-primary);
+    border-color: var(--agro-primary);
+    color: #FFFFFF;
+    font-weight: 500;
+}
+
+.btn-agro:hover,
+.btn-agro:focus {
+    background-color: var(--agro-primary-hover);
+    border-color: var(--agro-primary-hover);
+    color: #FFFFFF;
+}
+
+.agro-card {
+    background-color: var(--agro-surface);
+    border: 1px solid var(--agro-border);
+    border-top: 4px solid var(--agro-accent);
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px rgba(27, 67, 50, 0.08);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--agro-secondary);
+    box-shadow: 0 0 0 0.2rem rgba(45, 106, 79, 0.2);
+}
+
+/* to add hover and styling on the header link for the staff login */
+.agro-header-link {
+    color: rgba(255, 255, 255, 0.72);
+    transition: color 0.2s ease;
+}
+
+.agro-header-link:hover,
+.agro-header-link:focus {
+    color: #FFFFFF;
 }
