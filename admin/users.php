@@ -7,106 +7,105 @@ require_role(['owner']);
 $error = '';
 $success = '';
 
-if($_SERVER['REQUEST_METHOD']  === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
-    if($action === 'create') {
-        //add new user
+
+    if ($action === 'create') {
         $full_name = trim($_POST['full_name'] ?? '');
         $email = trim($_POST['email'] ?? '');
+        $phone = trim($_POST['phone'] ?? '');
         $password = $_POST['password'] ?? '';
         $role = trim($_POST['role'] ?? '');
 
-        if($full_name === '' || $email === '' || $password === '' || $role === '') {
+        if ($full_name === '' || $email === '' || $phone === '' || $password === '' || $role === '') {
             $error = 'All fields are required!';
-        } elseif(filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $error = 'Invalid email';
-        }elseif(!in_array($role, ['owner', 'employee', 'read_only'], true)) {
-            $error = 'Invalid role';
-        }else {
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Invalid email address.';
+        } elseif (strlen($password) < 6) {
+            $error = 'Password must be at least 6 characters.';
+        } elseif (!in_array($role, ['owner', 'employee'], true)) {
+            $error = 'Invalid staff role.';
+        } else {
             $hash_password = password_hash($password, PASSWORD_DEFAULT);
-            $sql = "INSERT INTO users(full_name, email, password_hash, role) VALUES(:full_name, :email, :hash_password, :role)";
+            $sql = "INSERT INTO users (full_name, email, phone, password_hash, role, is_active)
+                    VALUES (:full_name, :email, :phone, :hash_password, :role, 1)";
             try {
                 $stmt = $conn->prepare($sql);
                 $stmt->execute([
-                    'full_name' => $full_name,
-                    'email' => $email,
+                    'full_name'     => $full_name,
+                    'email'         => $email,
+                    'phone'         => $phone,
                     'hash_password' => $hash_password,
-                    'role' => $role
+                    'role'          => $role
                 ]);
-                $success = 'Employee registered successfuly!';
+                $success = 'Staff member registered successfully!';
             } catch (\PDOException $e) {
-                // errorInfo[1] holds the driver-specific error code (1062 = Duplicate entry in MySQL)
                 if (($e->errorInfo[1] ?? null) === 1062) {
-                    $error = "This email is already registered.";
+                    $error = 'This email is already registered.';
                 } else {
-                    // Rethrow any other database error so it isn't silently swallowed
                     error_log($e->getMessage());
-                    exit('Failed to register employee!');
+                    $error = 'Failed to register staff member.';
                 }
             }
         }
     }
-    if($action === 'update_role') {
-        //update employee
+
+    if ($action === 'update_role') {
         $id = $_POST['user_id'] ?? '';
         $role = $_POST['role'] ?? '';
-        if($id === '' || $role === '') {
-            $error = 'Failed to update role';
-        } elseif(!in_array($role, ['owner', 'employee', 'read_only'], true)) {
-            $error = 'Invalid role';
-        } elseif((int)$id === (int)$_SESSION['user_id']){
+
+        if ($id === '' || $role === '') {
+            $error = 'Failed to update role.';
+        } elseif (!in_array($role, ['owner', 'employee'], true)) {
+            $error = 'Invalid role selected.';
+        } elseif ((int)$id === (int)$_SESSION['user_id']) {
             $error = 'You cannot modify your own role or status!';
-        }else {
+        } else {
             try {
-                $sql = "UPDATE users SET role = :role where user_id = :id";
+                $sql = "UPDATE users SET role = :role WHERE user_id = :id AND role IN ('owner', 'employee')";
                 $stmt = $conn->prepare($sql);
                 $stmt->execute([
-                    'id' => $id,
+                    'id'   => (int)$id,
                     'role' => $role
                 ]);
-                $success = 'Employee role updated';
+                $success = 'Staff role updated successfully.';
             } catch (\PDOException $e) {
                 error_log($e->getMessage());
-                exit('Failed to update role');
+                $error = 'Failed to update role.';
             }
         }
     }
-    if($action === 'toggle_status') {
-        //update status of employee
+
+    if ($action === 'toggle_status') {
         $id = $_POST['user_id'] ?? '';
         $is_active = $_POST['is_active'] ?? '';
-        if($id === '' || $is_active === '') {
-            $error = 'Failed to update status';
-        } elseif(!in_array((string)$is_active, ['0', '1'], true)) {
-            $error = 'Invalid role';
-        } elseif((int)$id === (int)$_SESSION['user_id']){
+
+        if ($id === '' || $is_active === '') {
+            $error = 'Failed to update status.';
+        } elseif (!in_array((string)$is_active, ['0', '1'], true)) {
+            $error = 'Invalid status value.';
+        } elseif ((int)$id === (int)$_SESSION['user_id']) {
             $error = 'You cannot modify your own role or status!';
-        }else {
-            
+        } else {
             try {
-                $sql = "UPDATE users SET is_active = :is_active where user_id = :id";
+                $sql = "UPDATE users SET is_active = :is_active WHERE user_id = :id AND role IN ('owner', 'employee')";
                 $stmt = $conn->prepare($sql);
                 $stmt->execute([
-                    'id' => $id,
-                    'is_active' => $is_active
+                    'id'        => (int)$id,
+                    'is_active' => (int)$is_active
                 ]);
-                $success = 'Employee status updated';
+                $success = 'Staff account status updated.';
             } catch (\PDOException $e) {
                 error_log($e->getMessage());
-                exit('Failed to update status');
+                $error = 'Failed to update status.';
             }
         }
     }
 }
-    //get all lists of employees
-    $sql = 'SELECT * FROM users';
-    $stmt = $conn->query($sql);
-    $staff_list = $stmt->fetchAll();
 
-?>
+$stmt = $conn->query("SELECT * FROM users WHERE role IN ('owner', 'employee') ORDER BY created_at DESC");
+$staff_list = $stmt->fetchAll();
 
-
-<?php
 $page_title = 'Manage Staff';
 $current_page = 'users';
 require_once '../includes/admin_header.php';
@@ -118,7 +117,6 @@ require_once '../includes/admin_header.php';
         <p class="text-muted small mb-0">Add staff accounts, assign roles, or activate/deactivate access.</p>
     </div>
 </div>
-
 
 <?php if (!empty($success)): ?>
     <div class="alert alert-success py-2 small" role="alert">
@@ -138,30 +136,38 @@ require_once '../includes/admin_header.php';
         <div class="agro-card p-4">
             <h2 class="h5 fw-bold text-agro-primary mb-3">Add New Staff</h2>
 
-            <form method="POST" action="users.php">
+            <form method="POST" action="users.php" data-validate="staff" novalidate>
                 <input type="hidden" name="action" value="create">
 
                 <div class="mb-3">
                     <label for="full_name" class="form-label small fw-semibold">Full Name</label>
                     <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g., Selamawit Tadesse" required>
+                    <div class="invalid-feedback">Full name is required.</div>
                 </div>
 
                 <div class="mb-3">
                     <label for="email" class="form-label small fw-semibold">Email Address</label>
                     <input type="email" class="form-control" id="email" name="email" placeholder="staff@dryilmaagro.com" required>
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label small fw-semibold">Phone Number</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="+251 9XX XXX XXX" required>
+                    <div class="invalid-feedback">Phone number is required.</div>
                 </div>
 
                 <div class="mb-3">
                     <label for="password" class="form-label small fw-semibold">Temporary Password</label>
-                    <input type="password" class="form-control" id="password" name="password" placeholder="Min. 6 characters" required>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Min. 6 characters" minlength="6" required>
+                    <div class="invalid-feedback">Password must be at least 6 characters.</div>
                 </div>
 
                 <div class="mb-4">
                     <label for="role" class="form-label small fw-semibold">Role</label>
                     <select class="form-select" id="role" name="role" required>
                         <option value="employee">Employee (Manage products & orders)</option>
-                        <option value="read_only">Read Only (View only)</option>
-                        <option value="owner">Owner (Full access)</option>
+                        <option value="owner">Owner (Full administrative access)</option>
                     </select>
                 </div>
 
@@ -196,7 +202,7 @@ require_once '../includes/admin_header.php';
                                             <span class="badge bg-light text-dark border ms-1">You</span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="text-muted"><?= htmlspecialchars($staff['email']) ?></div>
+                                    <div class="text-muted"><?= htmlspecialchars($staff['email']) ?> &middot; <?= htmlspecialchars($staff['phone']) ?></div>
                                 </td>
 
                                 <td>
@@ -205,14 +211,12 @@ require_once '../includes/admin_header.php';
                                             <?= htmlspecialchars($staff['role']) ?>
                                         </span>
                                     <?php else: ?>
-                                        <!-- update role -->
                                         <form method="POST" action="users.php" class="d-flex gap-1">
                                             <input type="hidden" name="action" value="update_role">
                                             <input type="hidden" name="user_id" value="<?= (int)$staff['user_id'] ?>">
                                             <select name="role" class="form-select form-select-sm" style="width: auto;">
                                                 <option value="owner" <?= $staff['role'] === 'owner' ? 'selected' : '' ?>>Owner</option>
                                                 <option value="employee" <?= $staff['role'] === 'employee' ? 'selected' : '' ?>>Employee</option>
-                                                <option value="read_only" <?= $staff['role'] === 'read_only' ? 'selected' : '' ?>>Read Only</option>
                                             </select>
                                             <button type="submit" class="btn btn-sm btn-outline-secondary">Save</button>
                                         </form>
@@ -233,7 +237,9 @@ require_once '../includes/admin_header.php';
                                             <input type="hidden" name="action" value="toggle_status">
                                             <input type="hidden" name="user_id" value="<?= (int)$staff['user_id'] ?>">
                                             <input type="hidden" name="is_active" value="<?= (int)$staff['is_active'] === 1 ? 0 : 1 ?>">
-                                            <button type="submit" class="btn btn-sm <?= (int)$staff['is_active'] === 1 ? 'btn-outline-danger' : 'btn-outline-success' ?>">
+                                            <button type="submit"
+                                                    data-confirm="Are you sure you want to <?= (int)$staff['is_active'] === 1 ? 'deactivate' : 'activate' ?> this staff account?"
+                                                    class="btn btn-sm <?= (int)$staff['is_active'] === 1 ? 'btn-outline-danger' : 'btn-outline-success' ?>">
                                                 <?= (int)$staff['is_active'] === 1 ? 'Deactivate' : 'Activate' ?>
                                             </button>
                                         </form>

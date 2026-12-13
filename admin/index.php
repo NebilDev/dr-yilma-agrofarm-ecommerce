@@ -2,68 +2,114 @@
 require_once '../includes/auth_check.php';
 require_once '../config/database.php';
 
-/* 
-
-required variables for the front end
-
-$total_products (int) — count from products
-$pending_orders (int) — count of new/pending orders from orders
-$total_messages (int) — count from contact_messages
-$recent_orders (array) — associative array of recent orders (order_reference, customer_name, total_amount, status, created_at)
-
-*/
 require_role(['owner', 'employee']);
-// total products
-$sql = "SELECT COUNT(*) FROM products";
-$stmt = $conn->query($sql);
-$total_products = $stmt->fetchColumn();
-//pending orders
-$sql = "SELECT COUNT(*) FROM orders WHERE status = 'received' OR  is_notified = 0";
-$stmt = $conn->query($sql);
-$pending_orders = $stmt->fetchColumn();
-//total messages
-$sql = "SELECT COUNT(*) FROM contact_messages";
-$stmt = $conn->query($sql);
-$total_messages = $stmt->fetchColumn();
-//recent_orders
-// $sql = "SELECT order_id, order_reference, customer_name, total_amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT 5";
-$stmt = $conn->query($sql);
+
+$is_owner = (($_SESSION['role'] ?? '') === 'owner');
+
+// Operational metrics (shared by Owner and Employee)
+$total_products = (int)$conn->query("SELECT COUNT(*) FROM products")->fetchColumn();
+$pending_orders = (int)$conn->query("SELECT COUNT(*) FROM orders WHERE status IN ('received', 'confirmed', 'preparing')")->fetchColumn();
+$unread_messages = (int)$conn->query("SELECT COUNT(*) FROM contact_messages WHERE is_read = 0")->fetchColumn();
+
+// Recent orders joined with registered customer name
+$stmt = $conn->query(
+    "SELECT o.order_id, o.order_reference, o.total_amount, o.status, o.created_at, u.full_name AS customer_name
+     FROM orders o
+     INNER JOIN users u ON o.user_id = u.user_id
+     ORDER BY o.created_at DESC
+     LIMIT 5"
+);
 $recent_orders = $stmt->fetchAll();
 
+// Owner-exclusive metrics
+$total_revenue = 0.00;
+$active_staff = 0;
+$total_customers = 0;
 
+if ($is_owner) {
+    $total_revenue = (float)$conn->query(
+        "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE status != 'cancelled'"
+    )->fetchColumn();
 
-//title
-$page_title = 'Admin Dashboard | Dr. Yilma Agro-farm';
+    $active_staff = (int)$conn->query(
+        "SELECT COUNT(*) FROM users WHERE role IN ('owner', 'employee') AND is_active = 1"
+    )->fetchColumn();
 
-//(valid values: 'dashboard', 'products', 'orders', 'messages', 'users')
-$current_page = 'dashboard'; 
+    $total_customers = (int)$conn->query(
+        "SELECT COUNT(*) FROM users WHERE role = 'customer'"
+    )->fetchColumn();
+}
 
-//header nav
+$page_title = $is_owner ? 'Owner Dashboard' : 'Employee Operations Dashboard';
+$current_page = 'dashboard';
+
 require_once '../includes/admin_header.php';
-
 ?>
 
     <!-- Welcome Banner -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <h1 class="h3 fw-bold text-agro-primary mb-1">Farm Operations Dashboard</h1>
+            <h1 class="h3 fw-bold text-agro-primary mb-1">
+                <?= $is_owner ? 'Executive & Farm Operations Dashboard' : 'Employee Operations Dashboard' ?>
+            </h1>
             <p class="text-muted small mb-0">
-                Welcome back, <?= htmlspecialchars($_SESSION['full_name'] ?? 'Staff') ?>. Here is today's overview.
+                Welcome back, <?= htmlspecialchars($_SESSION['full_name'] ?? 'Staff') ?>.
+                <?= $is_owner ? 'Full farm revenue, staff, and daily operations overview.' : 'Daily inventory, order fulfillment, and customer inquiry queue.' ?>
             </p>
         </div>
-        <a href="../index.php" target="_blank" class="btn btn-sm btn-outline-secondary">
-            View Public Storefront &nearr;
-        </a>
+        <div class="d-flex gap-2">
+            <?php if ($is_owner): ?>
+                <a href="reports.php" class="btn btn-agro btn-sm">Sales Reports &rarr;</a>
+            <?php endif; ?>
+            <a href="../index.php" target="_blank" class="btn btn-sm btn-outline-secondary">
+                View Public Storefront &nearr;
+            </a>
+        </div>
     </div>
 
-    <!-- Summary Stat Cards -->
+    <?php if ($is_owner): ?>
+        <!-- Owner-Only Executive Metrics -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="agro-card p-4 h-100 border-start border-4" style="border-color: var(--agro-primary) !important;">
+                    <span class="text-muted small fw-semibold text-uppercase">Gross Revenue (Active Orders)</span>
+                    <div class="h3 fw-bold text-agro-primary my-2">
+                        <?= number_format($total_revenue, 2) ?> ETB
+                    </div>
+                    <p class="text-muted small mb-0">Excludes cancelled orders</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="agro-card p-4 h-100 border-start border-4" style="border-color: var(--agro-accent) !important;">
+                    <span class="text-muted small fw-semibold text-uppercase">Active Farm Staff</span>
+                    <div class="h3 fw-bold text-agro-primary my-2">
+                        <?= $active_staff ?>
+                    </div>
+                    <a href="users.php" class="small fw-semibold text-agro-primary text-decoration-none">Manage Staff Accounts &rarr;</a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="agro-card p-4 h-100 border-start border-4" style="border-color: var(--agro-primary) !important;">
+                    <span class="text-muted small fw-semibold text-uppercase">Registered Customers</span>
+                    <div class="h3 fw-bold text-agro-primary my-2">
+                        <?= $total_customers ?>
+                    </div>
+                    <p class="text-muted small mb-0">Verified storefront accounts</p>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Daily Operations Stat Cards (Owner & Employee) -->
     <div class="row g-4 mb-5">
         <div class="col-12 col-md-4">
             <div class="agro-card p-4 h-100 d-flex flex-column justify-content-between">
                 <div>
                     <span class="text-muted small fw-semibold text-uppercase">Catalogue</span>
                     <div class="display-6 fw-bold text-agro-primary my-2">
-                        <?= (int)($total_products ?? 0) ?>
+                        <?= $total_products ?>
                     </div>
                     <p class="text-muted small mb-3">Total listed farm products</p>
                 </div>
@@ -74,24 +120,24 @@ require_once '../includes/admin_header.php';
         <div class="col-12 col-md-4">
             <div class="agro-card p-4 h-100 d-flex flex-column justify-content-between">
                 <div>
-                    <span class="text-muted small fw-semibold text-uppercase">Customer Orders</span>
+                    <span class="text-muted small fw-semibold text-uppercase">Active Orders</span>
                     <div class="display-6 fw-bold text-agro-primary my-2">
-                        <?= (int)($pending_orders ?? 0) ?>
+                        <?= $pending_orders ?>
                     </div>
-                    <p class="text-muted small mb-3">New / pending orders awaiting action</p>
+                    <p class="text-muted small mb-3">Orders in received, confirmed, or preparing stage</p>
                 </div>
-                <a href="orders.php" class="btn btn-agro btn-sm align-self-start">View Orders &rarr;</a>
+                <a href="orders.php" class="btn btn-agro btn-sm align-self-start">Process Orders &rarr;</a>
             </div>
         </div>
 
         <div class="col-12 col-md-4">
             <div class="agro-card p-4 h-100 d-flex flex-column justify-content-between">
                 <div>
-                    <span class="text-muted small fw-semibold text-uppercase">Inquiries</span>
+                    <span class="text-muted small fw-semibold text-uppercase">Unread Inquiries</span>
                     <div class="display-6 fw-bold text-agro-primary my-2">
-                        <?= (int)($total_messages ?? 0) ?>
+                        <?= $unread_messages ?>
                     </div>
-                    <p class="text-muted small mb-3">Customer contact messages received</p>
+                    <p class="text-muted small mb-3">New customer messages awaiting review</p>
                 </div>
                 <a href="messages.php" class="btn btn-agro btn-sm align-self-start">Read Messages &rarr;</a>
             </div>
@@ -101,7 +147,7 @@ require_once '../includes/admin_header.php';
     <!-- Recent Orders Preview Table -->
     <div class="agro-card p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 fw-bold text-agro-primary mb-0">Recent Orders</h2>
+            <h2 class="h5 fw-bold text-agro-primary mb-0">Recent Customer Orders</h2>
             <a href="orders.php" class="small text-decoration-none fw-semibold text-agro-primary">View All &rarr;</a>
         </div>
 
@@ -140,4 +186,5 @@ require_once '../includes/admin_header.php';
             </div>
         <?php endif; ?>
     </div>
+
 <?php require_once '../includes/admin_footer.php'; ?>
