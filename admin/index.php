@@ -12,7 +12,7 @@ $total_messages (int) — count from contact_messages
 $recent_orders (array) — associative array of recent orders (order_reference, customer_name, total_amount, status, created_at)
 
 */
-
+require_role(['owner', 'employee']);
 // total products
 $sql = "SELECT COUNT(*) FROM products";
 $stmt = $conn->query($sql);
@@ -26,7 +26,7 @@ $sql = "SELECT COUNT(*) FROM contact_messages";
 $stmt = $conn->query($sql);
 $total_messages = $stmt->fetchColumn();
 //recent_orders
-$sql = "SELECT order_id, order_reference, customer_name, total_amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT 5";
+// $sql = "SELECT order_id, order_reference, customer_name, total_amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT 5";
 $stmt = $conn->query($sql);
 $recent_orders = $stmt->fetchAll();
 
