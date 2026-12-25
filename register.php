@@ -187,7 +187,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 id="confirm_password"
                                 name="confirm_password"
                                 placeholder="Re-enter password"
-                                minlength="8"
                                 required
                             >
                             <div class="invalid-feedback">Passwords must match.</div>
