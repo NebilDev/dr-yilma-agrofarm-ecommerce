@@ -2,6 +2,9 @@
 require_once 'includes/auth_check.php';
 require_once 'config/database.php';
 
+$page_title = 'My Orders';
+$current_page = 'dashboard';
+require_once 'includes/public_header.php';
 require_role(['customer']);
 
 $user_id = (int)$_SESSION['user_id'];
@@ -50,45 +53,7 @@ foreach ($orders as $o) {
     }
 }
 
-$cart_count = array_sum($_SESSION['cart'] ?? []);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Dashboard | Dr. Yilma Agro-farm</title>
-    <link rel="stylesheet" href="assets/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/style.css">
-</head>
-<body class="d-flex flex-column min-vh-100">
-
-    <!-- Customer Navigation Bar -->
-    <header class="bg-agro-primary text-white py-3 shadow-sm">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <a href="index.php" class="text-decoration-none">
-                <img src="assets/logo2.jfif" width="180" alt="Dr. Yilma Agro-farm">
-            </a>
-
-            <nav class="d-flex flex-wrap align-items-center gap-3 gap-md-4 small fw-semibold">
-                <a href="index.php" class="agro-header-link text-decoration-none">Storefront</a>
-                <a href="cart.php" class="agro-header-link text-decoration-none">
-                    Cart <?php if ($cart_count > 0): ?><span class="badge bg-warning text-dark"><?= $cart_count ?></span><?php endif; ?>
-                </a>
-                <a href="customer_dashboard.php" class="text-white border-bottom border-2 pb-1 text-decoration-none" style="border-color: var(--agro-accent) !important;">
-                    My Orders
-                </a>
-                <a href="contact.php" class="agro-header-link text-decoration-none">Contact Us</a>
-            </nav>
-
-            <div class="d-flex align-items-center gap-3 small">
-                <span class="d-none d-sm-inline fw-semibold"><?= htmlspecialchars($_SESSION['full_name'] ?? 'Customer') ?></span>
-                <a href="logout.php" class="btn btn-sm btn-outline-light px-3">Logout</a>
-            </div>
-        </div>
-    </header>
-
-    <main class="container my-5">
         <!-- Welcome Banner -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
             <div>
@@ -195,12 +160,5 @@ $cart_count = array_sum($_SESSION['cart'] ?? []);
                 </div>
             <?php endif; ?>
         </div>
-    </main>
-
-    <footer class="text-center text-muted small py-3 border-top bg-white mt-auto">
-        &copy; <?= date('Y') ?> Dr. Yilma Agro-farm. All rights reserved.
-    </footer>
-
-    <script src="assets/app.js"></script>
-</body>
-</html>
+   <?php
+   require_once 'includes/public_footer.php'; ?>

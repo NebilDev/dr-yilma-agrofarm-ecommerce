@@ -56,7 +56,9 @@ $dashboard_link = in_array($user_role, ['owner', 'employee'], true) ? 'admin/ind
                     Contact Us
                 </a>
                 <?php if ($is_logged_in): ?>
-                    <a href="<?= htmlspecialchars($dashboard_link) ?>" class="agro-header-link text-decoration-none">
+                    <a href="<?= htmlspecialchars($dashboard_link) ?>"
+                       class="<?= ($current_page ?? '') === 'dashboard' ? 'text-white border-bottom border-2 pb-1' : 'agro-header-link' ?> text-decoration-none"
+                       style="<?= ($current_page ?? '') === 'dashboard' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
                         <?= in_array($user_role, ['owner', 'employee'], true) ? 'Admin Portal' : 'My Orders' ?>
                     </a>
                 <?php endif; ?>
