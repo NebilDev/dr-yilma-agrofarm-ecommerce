@@ -28,57 +28,73 @@ $dashboard_link = in_array($user_role, ['owner', 'employee'], true) ? 'admin/ind
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-    <!-- Shared Public Navigation Bar -->
-    <header class="bg-agro-primary text-white py-3 shadow-sm">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <a href="index.php" class="text-decoration-none">
-                <img src="assets/logo2.png" width="180" alt="Dr. Yilma Agro-farm">
-            </a>
+    <!-- Shared Responsive Public Navigation Bar -->
+    <header class="bg-agro-primary text-white shadow-sm sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-dark py-2 py-lg-3">
+            <div class="container">
+                <a href="index.php" class="navbar-brand text-decoration-none py-0">
+                    <img src="assets/logo2.png" alt="Dr. Yilma Agro-farm" style="max-width: 175px; height: auto;">
+                </a>
 
-            <nav class="d-flex flex-wrap align-items-center gap-3 gap-md-4 small fw-semibold">
-                <a href="index.php"
-                   class="<?= ($current_page ?? '') === 'store' ? 'text-white border-bottom border-2 pb-1' : 'agro-header-link' ?> text-decoration-none"
-                   style="<?= ($current_page ?? '') === 'store' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
-                    Products
-                </a>
-                <a href="cart.php"
-                   class="<?= ($current_page ?? '') === 'cart' ? 'text-white border-bottom border-2 pb-1' : 'agro-header-link' ?> text-decoration-none"
-                   style="<?= ($current_page ?? '') === 'cart' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
-                    Cart
-                    <?php if ($cart_count > 0): ?>
-                        <span class="badge rounded-pill ms-1" style="background-color: var(--agro-accent); color: var(--agro-primary);">
-                            <?= (int)$cart_count ?>
-                        </span>
-                    <?php endif; ?>
-                </a>
-                <a href="contact.php"
-                   class="<?= ($current_page ?? '') === 'contact' ? 'text-white border-bottom border-2 pb-1' : 'agro-header-link' ?> text-decoration-none"
-                   style="<?= ($current_page ?? '') === 'contact' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
-                    Contact Us
-                </a>
-                <?php if ($is_logged_in): ?>
-                    <a href="<?= htmlspecialchars($dashboard_link) ?>"
-                       class="<?= ($current_page ?? '') === 'dashboard' ? 'text-white border-bottom border-2 pb-1' : 'agro-header-link' ?> text-decoration-none"
-                       style="<?= ($current_page ?? '') === 'dashboard' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
-                        <?= in_array($user_role, ['owner', 'employee'], true) ? 'Admin Portal' : 'My Orders' ?>
-                    </a>
-                <?php endif; ?>
-            </nav>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-            <div class="d-flex align-items-center gap-2 small">
-                <?php if ($is_logged_in): ?>
-                    <span class="d-none d-sm-inline me-2 fw-semibold">
-                        Hi, <?= htmlspecialchars($_SESSION['full_name'] ?? 'User') ?>
-                    </span>
-                    <a href="logout.php" class="btn btn-sm btn-outline-light px-3">Logout</a>
-                <?php else: ?>
-                    <a href="login.php" class="btn btn-sm btn-outline-light px-3">Sign In</a>
-                    <a href="register.php" class="btn btn-sm px-3 fw-semibold" style="background-color: var(--agro-accent); color: var(--agro-primary);">
-                        Register
-                    </a>
-                <?php endif; ?>
+                <div class="collapse navbar-collapse mt-3 mt-lg-0" id="publicNavbar">
+                    <ul class="navbar-nav mx-auto mb-3 mb-lg-0 gap-lg-3 small fw-semibold">
+                        <li class="nav-item">
+                            <a href="index.php"
+                               class="nav-link px-0 px-lg-2 <?= ($current_page ?? '') === 'store' ? 'text-white border-bottom border-2 d-inline-block' : 'agro-header-link' ?>"
+                               style="<?= ($current_page ?? '') === 'store' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
+                                Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="cart.php"
+                               class="nav-link px-0 px-lg-2 <?= ($current_page ?? '') === 'cart' ? 'text-white border-bottom border-2 d-inline-block' : 'agro-header-link' ?>"
+                               style="<?= ($current_page ?? '') === 'cart' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
+                                Cart
+                                <?php if ($cart_count > 0): ?>
+                                    <span class="badge rounded-pill ms-1" style="background-color: var(--agro-accent); color: var(--agro-primary);">
+                                        <?= (int)$cart_count ?>
+                                    </span>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="contact.php"
+                               class="nav-link px-0 px-lg-2 <?= ($current_page ?? '') === 'contact' ? 'text-white border-bottom border-2 d-inline-block' : 'agro-header-link' ?>"
+                               style="<?= ($current_page ?? '') === 'contact' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
+                                Contact Us
+                            </a>
+                        </li>
+                        <?php if ($is_logged_in): ?>
+                            <li class="nav-item">
+                                <a href="<?= htmlspecialchars($dashboard_link) ?>"
+                                   class="nav-link px-0 px-lg-2 <?= ($current_page ?? '') === 'dashboard' ? 'text-white border-bottom border-2 d-inline-block' : 'agro-header-link' ?>"
+                                   style="<?= ($current_page ?? '') === 'dashboard' ? 'border-color: var(--agro-accent) !important;' : '' ?>">
+                                    <?= in_array($user_role, ['owner', 'employee'], true) ? 'Admin Portal' : 'My Orders' ?>
+                                </a>
+                            </li>
+                        <?php endif; ?>
+                    </ul>
+
+                    <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pt-3 pt-lg-0 small">
+                        <?php if ($is_logged_in): ?>
+                            <span class="text-white me-lg-2 fw-semibold mb-1 mb-lg-0">
+                                Hi, <?= htmlspecialchars($_SESSION['full_name'] ?? 'User') ?>
+                            </span>
+                            <a href="logout.php" class="btn btn-sm btn-outline-light px-3 text-nowrap">Logout</a>
+                        <?php else: ?>
+                            <a href="login.php" class="btn btn-sm btn-outline-light px-3 text-nowrap">Sign In</a>
+                            <a href="register.php" class="btn btn-sm px-3 fw-semibold text-nowrap" style="background-color: var(--agro-accent); color: var(--agro-primary);">
+                                Register
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
-        </div>
+        </nav>
     </header>
 
     <main class="container my-5 flex-grow-1">
