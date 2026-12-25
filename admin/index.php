@@ -174,10 +174,18 @@ require_once '../includes/admin_header.php';
                                 <td><?= htmlspecialchars($order['customer_name']) ?></td>
                                 <td><?= number_format((float)$order['total_amount'], 2) ?> ETB</td>
                                 <td>
-                                    <span class="badge bg-secondary text-uppercase">
-                                        <?= htmlspecialchars($order['status']) ?>
-                                    </span>
-                                </td>
+                                    <?php
+                                        $badge = match ($order['status']) {
+                                        'delivered' => 'bg-success',
+                                        'cancelled' => 'bg-danger',
+                                        'preparing', 'confirmed' => 'bg-primary',
+                                        default => 'bg-warning text-dark',
+                                    };
+                                    ?>
+    <span class="badge <?= $badge ?> text-uppercase">
+        <?= htmlspecialchars($order['status']) ?>
+    </span>
+</td>
                                 <td class="text-muted"><?= htmlspecialchars($order['created_at']) ?></td>
                             </tr>
                         <?php endforeach; ?>

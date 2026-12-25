@@ -158,7 +158,7 @@ require_once '../includes/admin_header.php';
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label small fw-semibold">Temporary Password</label>
+                    <label for="password" class="form-label small fw-semibold">Password</label>
                     <input type="password" class="form-control" id="password" name="password" placeholder="Min. 6 characters" minlength="6" required>
                     <div class="invalid-feedback">Password must be at least 6 characters.</div>
                 </div>
