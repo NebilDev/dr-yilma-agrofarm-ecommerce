@@ -10,14 +10,14 @@ CREATE TABLE users (
     role ENUM('owner', 'employee', 'customer') NOT NULL DEFAULT 'customer',
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE products (
     product_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -32,7 +32,7 @@ CREATE TABLE products (
     CONSTRAINT fk_products_category
         FOREIGN KEY (category_id) REFERENCES categories(category_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -47,7 +47,7 @@ CREATE TABLE orders (
     CONSTRAINT fk_orders_user
         FOREIGN KEY (user_id) REFERENCES users(user_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Junction table between Orders and Products
 CREATE TABLE order_items (
@@ -62,7 +62,7 @@ CREATE TABLE order_items (
     CONSTRAINT fk_items_product
         FOREIGN KEY (product_id) REFERENCES products(product_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE contact_messages (
     message_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -76,4 +76,4 @@ CREATE TABLE contact_messages (
     CONSTRAINT fk_messages_user
         FOREIGN KEY (user_id) REFERENCES users(user_id)
         ON DELETE SET NULL ON UPDATE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
