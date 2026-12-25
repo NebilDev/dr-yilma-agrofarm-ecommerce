@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
     <title><?= htmlspecialchars($page_title ?? 'Admin Portal') ?> | Dr. Yilma Agro-farm</title>
     <link rel="stylesheet" href="../assets/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/style.css">
@@ -14,7 +15,7 @@
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
             <a href="index.php" class="text-decoration-none">
                 <img src="../assets/logo2.png" width="180" alt="Dr. Yilma Agro-farm">
-            </a>
+            </a> 
 
             <nav class="d-flex flex-wrap align-items-center gap-3 gap-md-4 small fw-semibold">
                 <a href="index.php"
