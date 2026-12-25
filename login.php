@@ -18,7 +18,7 @@ function redirect_by_role(string $role): void {
     if (in_array($role, ['owner', 'employee'], true)) {
         header('Location: admin/index.php');
     } else {
-        header('Location: customer_dashboard.php');
+        header('Location: index.php');
     }
     exit;
 }

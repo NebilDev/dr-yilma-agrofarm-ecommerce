@@ -145,8 +145,9 @@ $products = $stmt->fetchAll();
                 <label class="form-check-label" for="available">In Stock Only</label>
             </div>
         </div>
-        <div class="col-5 col-md-1 d-grid">
-            <button type="submit" class="btn btn-agro btn-sm">Filter</button>
+        <div class="col-5 col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-agro btn-sm flex-grow-1">Filter</button>
+            <a href="index.php" class="btn btn-outline-secondary btn-sm" title="Clear filters">clear</a>
         </div>
     </div>
 </form>
