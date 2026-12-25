@@ -37,7 +37,7 @@ $filter_cat = (int)($_GET['category'] ?? 0);
 $in_stock_only = isset($_GET['available']) && $_GET['available'] === '1';
 $sort = trim($_GET['sort'] ?? 'newest');
 $page = max(1, (int)($_GET['page'] ?? 1));
-$per_page = 6;
+$per_page = 12;
 
 $where = [];
 $params = [];
